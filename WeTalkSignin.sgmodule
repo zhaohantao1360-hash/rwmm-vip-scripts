@@ -1,0 +1,14 @@
+#!name=WeTalk自动化任务
+#!desc=WeTalk 自动化签到 + 5 次视频奖励；按 email 区分多账号。抓包脚本与定时任务共用同一脚本（内嵌 Env.js），script-path 直接引用作者原版，自动同步上游更新。用法：安装模块 → 打开 WeTalk App 触发一次余额查询（收到"新账号已入库"通知）→ 关闭账号抓取开关。存储 key：wetalk_accounts_v1（按 email 区分多账号）。
+#!author=怎么肥事 & yaowuliu
+#!homepage=https://github.com/158212892/QuantumultXMark
+#!icon=https://play-lh.googleusercontent.com/5ZrUOlwaiR80ExEfuakPVmDeOkXYSwbdv_BisCpt_wd6SLV6NZQyY2LuAcEnK32v2q1eWU8Ga40lBxwH7QGI=w480-h960-rw
+#!arguments=cronTask:"20 8,20 * * *",capture:true
+#!arguments-desc=cronTask: 定时任务，cron 表达式（分 时 日 月 周）；默认每天 8:20 和 20:20 各跑一次\ncapture: 账号抓取，关闭后抓包脚本不再处理任何请求；抓到账号后建议关闭
+
+[Script]
+WeTalk签到 = type=cron,cronexp="{{{cronTask}}}",timeout=300,update-interval=86400,script-path=https://raw.githubusercontent.com/158212892/QuantumultXMark/refs/heads/main/My/Scripts/WeTalk.js
+WeTalk账号抓取 = type=http-request,pattern=^https:\/\/api\.wetalkapp\.com\/app\/queryBalanceAndBonus,timeout=10,requires-body=false,enable={{{capture}}},update-interval=86400,script-path=https://raw.githubusercontent.com/158212892/QuantumultXMark/refs/heads/main/My/Scripts/WeTalk.js
+
+[MITM]
+hostname = %APPEND% api.wetalkapp.com
